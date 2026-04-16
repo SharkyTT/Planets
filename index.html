@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<title>Para Sabrina 💖</title>
+<style>
+body { margin: 0; overflow: hidden; background: black; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+// 🎥 ESCENA
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 2000);
+camera.position.set(0, 5, 25);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// 🖱 CONTROLES (MEJOR PARA LEER)
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.minDistance = 2;   // 🔥 TE PUEDES ACERCAR MUCHO
+controls.maxDistance = 100;
+controls.enablePan = true;  // 🔥 moverte libre lateral
+
+// 🌌 ESTRELLAS
+const starsGeometry = new THREE.BufferGeometry();
+const positions = [];
+
+for(let i=0;i<4000;i++){
+    positions.push((Math.random()-0.5)*300);
+    positions.push((Math.random()-0.5)*300);
+    positions.push((Math.random()-0.5)*300);
+}
+
+starsGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
+
+const stars = new THREE.Points(
+    starsGeometry,
+    new THREE.PointsMaterial({ color: 0xffffff, size: 0.4 })
+);
+
+scene.add(stars);
+
+function createPixelText(message) {
+    let canvas = document.createElement("canvas");
+    let ctx = canvas.getContext("2d");
+
+    canvas.width = 512;
+    canvas.height = 128;
+
+    ctx.fillStyle = "white";
+    ctx.font = "28px 'Press Start 2P'";
+    ctx.textAlign = "center";
+    ctx.fillText(message, 256, 70);
+
+    let texture = new THREE.CanvasTexture(canvas);
+    let material = new THREE.SpriteMaterial({ map: texture, transparent: true });
+
+    let sprite = new THREE.Sprite(material);
+    sprite.scale.set(6, 1.5, 1);
+
+    return sprite;
+}
+
+// 💖 CORAZÓN
+function heartFunction(t) {
+    let x = 16 * Math.pow(Math.sin(t), 3);
+    let y = 12 * Math.cos(t) - 4 * Math.cos(2*t) - 1.5 * Math.cos(3*t);
+    return {x: x/9, y: y/9};
+}
+
+const particles = new THREE.BufferGeometry();
+const positionsHeart = [];
+
+for(let i=0; i<10000; i++){
+    let t = Math.random() * Math.PI * 2;
+    let pos = heartFunction(t);
+    let scale = Math.random() * 1.5;
+
+    positionsHeart.push(
+        pos.x * scale,
+        pos.y * scale,
+        (Math.random()-0.5)*2
+    );
+}
+
+particles.setAttribute('position', new THREE.Float32BufferAttribute(positionsHeart, 3));
+
+const heart = new THREE.Points(
+    particles,
+    new THREE.PointsMaterial({
+        color: 0xff4b8a,
+        size: 0.15,
+        transparent: true,
+        opacity: 0.9
+    })
+);
+
+scene.add(heart);
+
+// ✨ LUZ
+const light = new THREE.PointLight(0xff66aa, 3, 100);
+scene.add(light);
+
+// 🌟 TEXTO GRANDE
+function createBigText(message) {
+    let canvas = document.createElement("canvas");
+    let ctx = canvas.getContext("2d");
+
+    canvas.width = 1024;
+    canvas.height = 256;
+
+    ctx.fillStyle = "white";
+    ctx.font = "80px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(message, 512, 150);
+
+    let texture = new THREE.CanvasTexture(canvas);
+    let material = new THREE.SpriteMaterial({ map: texture });
+
+    let sprite = new THREE.Sprite(material);
+    sprite.scale.set(20,5,1);
+
+    return sprite;
+}
+
+const title = createBigText("ERES MI GALAXIA");
+title.position.set(0, 10, 0);
+scene.add(title);
+
+// 💬 FRASES
+const frasesBase = [
+"Te amo Sabrina","Eres mi todo","Siempre contigo","Te amaré por siempre",
+"Confía en mí","Eres lo mejor","Mi vida eres tú","Nunca te dejaré",
+"Te pienso siempre","Eres perfecta","Me haces feliz","Eres única"
+];
+
+const textGroup = new THREE.Group();
+scene.add(textGroup);
+
+function createTextSprite(message) {
+    let canvas = document.createElement("canvas");
+    let context = canvas.getContext("2d");
+
+    canvas.width = 256;
+    canvas.height = 64;
+
+    context.fillStyle = "white";
+    context.font = "16px Arial";
+    context.textAlign = "center";
+    context.fillText(message, 128, 32);
+
+    let texture = new THREE.CanvasTexture(canvas);
+    let material = new THREE.SpriteMaterial({ map: texture });
+
+    let sprite = new THREE.Sprite(material);
+    sprite.scale.set(2.2, 0.6, 1);
+
+    return sprite;
+}
+
+// 🪐 PLANETAS
+const planetGroup = new THREE.Group();
+scene.add(planetGroup);
+
+// planeta 1 (azul)
+const planet1 = new THREE.Mesh(
+    new THREE.SphereGeometry(1.2, 32, 32),
+    new THREE.MeshStandardMaterial({
+        color: 0x66ccff,
+        emissive: 0x2244ff, // 🔥 brillo azul
+        emissiveIntensity: 0.6
+    })
+);
+
+const planet2 = new THREE.Mesh(
+    new THREE.SphereGeometry(0.9, 32, 32),
+    new THREE.MeshStandardMaterial({
+        color: 0xff99cc,
+        emissive: 0xff3366, // 🔥 brillo rosado
+        emissiveIntensity: 0.6
+    })
+);
+
+planetGroup.add(planet1);
+planetGroup.add(planet2);
+
+planet1.position.set(12, 1.0, 0);   // 🔵 más lejos + un poco más alto
+planet2.position.set(-12, 1.0, 0);  // 🌸 más centrado (menos abajo)
+
+const name1 = createPixelText("Matias");
+const name2 = createPixelText("Sabrina");
+
+scene.add(name1);
+scene.add(name2);
+
+// luz para planetas
+const planetLight = new THREE.PointLight(0xffffff, 1.5);
+scene.add(planetLight);
+
+// ❤️ CORAZONES MÁS PEQUEÑOS AÚN
+function createHeartSprite(){
+    let canvas = document.createElement("canvas");
+    let ctx = canvas.getContext("2d");
+
+    canvas.width = 64;
+    canvas.height = 64;
+
+    ctx.font = "20px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("❤️", 32, 36);
+
+    let texture = new THREE.CanvasTexture(canvas);
+    let material = new THREE.SpriteMaterial({ map: texture });
+
+    let sprite = new THREE.Sprite(material);
+    sprite.scale.set(0.4,0.4,1); // 🔥 más pequeños aún
+
+    return sprite;
+}
+
+// 🔥 MUCHOS ELEMENTOS
+for(let i=0; i<500; i++){
+    let isHeart = Math.random() < 0.12;
+
+    let sprite = isHeart
+        ? createHeartSprite()
+        : createTextSprite(frasesBase[Math.floor(Math.random()*frasesBase.length)]);
+
+    let angle = Math.random() * Math.PI * 2;
+    let radius = 7 + Math.random() * 3;
+
+    sprite.position.set(
+        Math.cos(angle) * radius,
+        (Math.random()-0.5) * 1.2,
+        Math.sin(angle) * radius
+    );
+
+    textGroup.add(sprite);
+}
+
+// 🔄 ANIMACIÓN
+function animate(){
+    requestAnimationFrame(animate);
+
+  // 📛 nombres siguen a los planetas (CORRECTO)
+let pos1 = new THREE.Vector3();
+let pos2 = new THREE.Vector3();
+
+planet1.getWorldPosition(pos1);
+planet2.getWorldPosition(pos2);
+
+name1.position.set(
+    pos1.x,
+    pos1.y + 2,
+    pos1.z
+);
+
+name2.position.set(
+    pos2.x,
+    pos2.y + 2,
+    pos2.z
+);
+
+// 👀 siempre mirando a la cámara
+name1.lookAt(camera.position);
+name2.lookAt(camera.position);
+
+    // 🌀 rotación del anillo de palabras
+    textGroup.rotation.y += 0.002;
+
+    // 🪐 rotación de planetas (MISMO SENTIDO)
+    planetGroup.rotation.y += 0.002;
+
+    // ✨ luz del corazón
+    light.position.copy(heart.position);
+
+    // 💡 luz planeta
+    planetLight.position.copy(planet1.position);
+
+    // 🎮 controles
+    controls.update();
+
+    // 🎥 render
+    renderer.render(scene, camera);
+}
+animate();
+
+// 📱 RESPONSIVE
+window.addEventListener("resize", ()=>{
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+});
+</script>
+
+</body>
+</html>
